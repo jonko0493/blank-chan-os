@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Pale Moon
+GenericName=Web Browser
+Exec=palemoon %u
+Icon=/usr/lib/opt/palemoon/browser/icons/mozicon128.png
+Categories=Network;WebBrowser;
+MimeType=text/html;application/xhtml+xml;x-scheme-handler/http;x-scheme-handler/https;
+StartupWMClass=Pale moon

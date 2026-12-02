@@ -6,8 +6,16 @@ name: blank-chan-os
 description: This is my personal OS image.
 
 # the base image to build on top of (FROM) and the version tag to use
-base-image: ghcr.io/ublue-os/silverblue-main
-image-version: latest # You can pin to a specific version of Fedora as well
+base-image: ghcr.io/ublue-os/bazzite-dx-nvidia
+image-version: stable
+
+stages:
+  - name: klassik
+    from: ghcr.io/ublue-os/bazzite-dx-nvidia:stable
+    modules:
+      - type: script
+        scripts:
+          - klassik.sh
 
 # module configuration, executed in order
 # you can include multiple instances of the same module
@@ -17,20 +25,33 @@ modules:
       - source: system
         destination: / # copies files/system/* (* means everything inside it) into your image's root folder /
 
-  - type: dnf
-    repos:
-      copr:
-        - atim/starship
-    install:
-      packages:
-        - micro
-        - starship
-    remove:
-      packages:
-        # example: removing firefox (in favor of the flatpak)
-        # "firefox" is the main package, "firefox-langpacks" is a dependency
-        - firefox
-        - firefox-langpacks # also remove firefox dependency (not required for all packages, this is a special case)
+  - type: copy
+    from: klassik
+    src: /out/usr
+    dest: /usr
+
+  - type: copy
+    from: docker.io/devkitpro/devkitppc:latest
+    src: /opt/devkitpro
+    dest: /usr/lib/opt/devkitpro
+
+  - type: copy
+    from: docker.io/devkitpro/devkitppc:latest
+    src: /etc/profile.d/devkit-env.sh
+    dest: /etc/profile.d/devkit-env.sh
+
+  - type: copy
+    from: docker.io/skylyrac/blocksds:dev-latest
+    src: /opt/wonderful
+    dest: /usr/lib/opt/wonderful
+
+  - type: script
+    snippets:
+      - sed -i 's/^LookAndFeelPackage=.*/LookAndFeelPackage=com.github.neeeeow.klassik.desktop/' /etc/xdg/kdeglobals
+      - grep -q klassik /etc/xdg/kdeglobals
+    scripts:
+      - palemoon.sh
+      - endcord.sh
 
   - type: default-flatpaks
     configurations:
@@ -38,8 +59,7 @@ modules:
         scope: system
         # If no repo information is specified, Flathub will be used by default
         install: # system flatpaks we want all users to have and not remove
-          - org.mozilla.firefox
-          - org.gnome.Loupe
+          - com.discordapp.Discord
       - scope: user # Also add Flathub user repo, but no user packages
 
   - type: signing # this sets up the proper policy & signing files for signed images to work fully
